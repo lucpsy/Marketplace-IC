@@ -381,8 +381,9 @@ export function AdminPromocoes() {
                     >
                       Remover
                     </button>
-                    </div>
                   </div>
+                </div>
+              </div>
                 ))}
               </>
             )}
