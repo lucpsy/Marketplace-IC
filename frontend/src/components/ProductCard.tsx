@@ -31,10 +31,10 @@ export function ProductCard({
 
   return (
     <>
-      <article className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-panel transition-colors hover:border-muted">
+      <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-panel transition-colors hover:border-muted">
         <button
           onClick={() => setOpen(true)}
-          className="relative aspect-[4/5] overflow-hidden bg-panel-2 text-left"
+          className="relative aspect-square overflow-hidden bg-panel-2 text-left"
           aria-label={`Ver fotos de ${product.name}`}
         >
           <img
@@ -45,46 +45,50 @@ export function ProductCard({
             }`}
           />
           {photos.length > 1 && (
-            <span className="absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-ink/80 px-2 py-1 font-mono text-[10px] text-fg backdrop-blur">
+            <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-ink/80 px-2 py-0.5 font-mono text-[10px] text-fg backdrop-blur">
               <PhotoIcon />
               {photos.length}
             </span>
           )}
           {outOfStock ? (
-            <span className="absolute left-3 top-3 rounded-full border border-red-400/50 bg-ink/85 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-red-400 backdrop-blur">
+            <span className="absolute left-2 top-2 rounded-full border border-red-400/50 bg-ink/85 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-red-400 backdrop-blur">
               Esgotado
             </span>
           ) : price.promo ? (
-            <span className="absolute left-3 top-3 rounded-full bg-cyan px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-ink">
+            <span className="absolute left-2 top-2 rounded-full bg-cyan px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-ink">
               −{price.promo.discountPct}% · {price.promo.title}
             </span>
           ) : (
             product.badge && (
-              <span className="absolute left-3 top-3 rounded-full bg-ink/80 px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest text-cyan backdrop-blur">
+              <span className="absolute left-2 top-2 rounded-full bg-ink/80 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-cyan backdrop-blur">
                 {product.badge}
               </span>
             )
           )}
         </button>
-        <div className="flex flex-1 flex-col p-4">
-          <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-1 flex-col p-3">
+          <div className="flex items-start justify-between gap-2">
             <button
               onClick={() => setOpen(true)}
-              className="text-left font-display text-lg font-bold leading-tight tracking-tight transition-colors hover:text-cyan"
+              className="line-clamp-2 text-left font-display text-sm font-bold leading-snug tracking-tight transition-colors hover:text-cyan sm:text-base"
             >
               {product.name}
             </button>
-            <div className="shrink-0">
+            <div className="shrink-0 text-sm">
               <PriceTag price={price} />
             </div>
           </div>
-          <p className="mt-2 text-sm leading-relaxed text-muted">{product.blurb}</p>
-          <div className="mt-4 flex items-center justify-between gap-2">
-            <span className="label text-muted">{supplierName(product.supplierId, suppliers)}</span>
+          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted">
+            {product.blurb}
+          </p>
+          <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+            <span className="truncate label text-[10px] text-muted">
+              {supplierName(product.supplierId, suppliers)}
+            </span>
             <button
               onClick={() => !unavailable && onAdd(product)}
               disabled={unavailable}
-              className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
+              className={`shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                 unavailable
                   ? "cursor-not-allowed border border-line bg-panel-2 text-muted"
                   : "bg-cyan text-ink hover:bg-[#5cebf5]"

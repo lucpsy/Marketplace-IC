@@ -64,7 +64,7 @@ export function AdminProductCard({
   }
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-panel">
+    <article className="flex h-full flex-col overflow-hidden rounded-xl border border-line bg-panel">
       <div className="relative aspect-video overflow-hidden bg-panel-2">
         {product.image ? (
           <img
@@ -73,7 +73,7 @@ export function AdminProductCard({
             className="size-full object-cover"
           />
         ) : (
-          <div className="grid size-full place-items-center text-muted">
+          <div className="grid size-full place-items-center text-xs text-muted">
             sem imagem
           </div>
         )}
@@ -83,34 +83,34 @@ export function AdminProductCard({
           </span>
         )}
       </div>
-      <div className="flex flex-1 flex-col p-4">
+      <div className="flex flex-1 flex-col p-3">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="line-clamp-2 font-display text-base font-bold leading-tight">
+          <h3 className="line-clamp-2 font-display text-sm font-bold leading-snug">
             {product.name}
           </h3>
-          <span className="shrink-0 font-mono text-sm text-cyan">
+          <span className="shrink-0 font-mono text-xs text-cyan">
             {brl(product.price)}
           </span>
         </div>
-        <p className="mt-1 label text-muted">
+        <p className="mt-1 label text-[10px] text-muted">
           {Array.isArray(product.category)
             ? product.category.join(", ")
             : product.category}{" "}
           · {product.stock} un
         </p>
-        <div className="mt-auto flex gap-2 pt-4">
+        <div className="mt-auto flex gap-2 pt-3">
           <button
             onClick={() => {
               setDraft(product);
               setEditing(true);
             }}
-            className="flex-1 rounded-lg border border-line py-2 text-sm text-fg transition-colors hover:border-cyan hover:text-cyan"
+            className="flex-1 rounded-lg border border-line py-1.5 text-xs text-fg transition-colors hover:border-cyan hover:text-cyan"
           >
             Editar
           </button>
           <button
             onClick={() => onRemove(product.id)}
-            className="rounded-lg border border-red-400/40 px-3 py-2 text-sm text-red-300 transition-colors hover:bg-red-400/10"
+            className="rounded-lg border border-red-400/40 px-2.5 py-1.5 text-xs text-red-300 transition-colors hover:bg-red-400/10"
           >
             Remover
           </button>
@@ -132,7 +132,7 @@ export function AddProductCard({ onAdd }: { onAdd: (p: Product) => void }) {
           setDraft(BLANK);
           setOpen(true);
         }}
-        className="grid min-h-[280px] place-items-center rounded-2xl border border-dashed border-line text-muted transition-colors hover:border-cyan hover:text-cyan"
+        className="grid min-h-[220px] place-items-center rounded-xl border border-dashed border-line text-muted transition-colors hover:border-cyan hover:text-cyan"
       >
         <span className="text-center">
           <span className="block text-3xl">+</span>
