@@ -20,7 +20,7 @@ const ADMIN_NAV: NavItem[] = [
   { label: "Controle", href: "/admin/controle" },
   { label: "Usuários", href: "/admin/usuarios" },
   { label: "Fornecedores", href: "/admin/fornecedores" },
-  { label: "Promoções & Cupons", href: "/admin/promocoes" },
+  { label: "Desconto", href: "/admin/promocoes" },
   { label: "Auditoria", href: "/admin/auditoria" },
   { label: "Transparência", href: "/transparencia" },
 ];
@@ -84,11 +84,10 @@ function Header({ nav }: { nav: NavItem[] }) {
             <Link
               key={n.href}
               href={n.href}
-              className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${
-                pathname === n.href
-                  ? "bg-panel-2 text-fg"
-                  : "text-muted hover:text-fg"
-              }`}
+              className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${pathname === n.href
+                ? "bg-panel-2 text-fg"
+                : "text-muted hover:text-fg"
+                }`}
             >
               {n.label}
             </Link>
@@ -111,11 +110,10 @@ function Header({ nav }: { nav: NavItem[] }) {
                   {user.name}
                 </span>
                 <span
-                  className={`rounded-full border px-1.5 py-0.2 font-mono text-[9px] uppercase ${
-                    user.role === "admin"
-                      ? "border-cyan/40 bg-cyan/10 text-cyan font-bold"
-                      : "border-muted/40 text-muted"
-                  }`}
+                  className={`rounded-full border px-1.5 py-0.2 font-mono text-[9px] uppercase ${user.role === "admin"
+                    ? "border-cyan/40 bg-cyan/10 text-cyan font-bold"
+                    : "border-muted/40 text-muted"
+                    }`}
                 >
                   {user.role}
                 </span>
@@ -162,9 +160,8 @@ function Header({ nav }: { nav: NavItem[] }) {
           <Link
             key={n.href}
             href={n.href}
-            className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm transition-colors ${
-              pathname === n.href ? "bg-panel-2 text-fg" : "text-muted"
-            }`}
+            className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm transition-colors ${pathname === n.href ? "bg-panel-2 text-fg" : "text-muted"
+              }`}
           >
             {n.label}
           </Link>

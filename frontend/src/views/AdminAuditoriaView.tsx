@@ -117,10 +117,16 @@ export function AdminAuditoriaView() {
       if (busca.trim()) params.set("busca", busca.trim());
       if (entidade) params.set("entidade", entidade);
       if (dataInicio) {
-        params.set("dataInicio", new Date(`${dataInicio}T00:00:00`).toISOString());
+        const dt = new Date(`${dataInicio}T00:00:00`);
+        if (!Number.isNaN(dt.getTime())) {
+          params.set("dataInicio", dt.toISOString());
+        }
       }
       if (dataFim) {
-        params.set("dataFim", new Date(`${dataFim}T23:59:59.999`).toISOString());
+        const dt = new Date(`${dataFim}T23:59:59.999`);
+        if (!Number.isNaN(dt.getTime())) {
+          params.set("dataFim", dt.toISOString());
+        }
       }
 
       const res = await apiFetch(`${API_URL}/auditoria?${params.toString()}`);
@@ -252,11 +258,19 @@ export function AdminAuditoriaView() {
           <input
             type="date"
             value={dataInicio}
+            max={dataFim || undefined}
+            onClick={(e) => {
+              try {
+                e.currentTarget.showPicker?.();
+              } catch {
+                // fallback nativo do navegador
+              }
+            }}
             onChange={(e) => {
               setDataInicio(e.target.value);
               setPagina(1);
             }}
-            className="w-full rounded-xl border border-line bg-ink px-3 py-2 font-mono text-xs text-fg focus:border-cyan focus:outline-none"
+            className="w-full cursor-pointer rounded-xl border border-line bg-ink px-3 py-2 font-mono text-xs text-fg [color-scheme:dark] focus:border-cyan focus:outline-none"
           />
         </div>
 
@@ -267,11 +281,19 @@ export function AdminAuditoriaView() {
           <input
             type="date"
             value={dataFim}
+            min={dataInicio || undefined}
+            onClick={(e) => {
+              try {
+                e.currentTarget.showPicker?.();
+              } catch {
+                // fallback nativo do navegador
+              }
+            }}
             onChange={(e) => {
               setDataFim(e.target.value);
               setPagina(1);
             }}
-            className="w-full rounded-xl border border-line bg-ink px-3 py-2 font-mono text-xs text-fg focus:border-cyan focus:outline-none"
+            className="w-full cursor-pointer rounded-xl border border-line bg-ink px-3 py-2 font-mono text-xs text-fg [color-scheme:dark] focus:border-cyan focus:outline-none"
           />
         </div>
       </div>

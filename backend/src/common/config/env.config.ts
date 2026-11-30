@@ -80,7 +80,16 @@ export interface DatabaseConnectionParams {
 }
 
 export function getDatabaseConfig(): DatabaseConnectionParams {
-  const sslEnabled = process.env.DB_SSL === 'true';
+  const databaseUrl = process.env.DATABASE_URL?.trim();
+  const urlRequiresSsl = Boolean(
+    databaseUrl &&
+      /([?&]sslmode=(require|verify-ca|verify-full)|\.neon\.tech)/i.test(
+        databaseUrl,
+      ),
+  );
+  const sslEnabled =
+    process.env.DB_SSL === 'true' ||
+    (process.env.DB_SSL !== 'false' && urlRequiresSsl);
   const ssl = sslEnabled
     ? {
         rejectUnauthorized:
@@ -88,7 +97,6 @@ export function getDatabaseConfig(): DatabaseConnectionParams {
       }
     : false;
 
-  const databaseUrl = process.env.DATABASE_URL?.trim();
   if (databaseUrl) {
     if (isProduction()) {
       try {

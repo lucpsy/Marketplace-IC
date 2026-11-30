@@ -1,12 +1,17 @@
 /** @type {import('next').NextConfig} */
 const isProd = process.env.NODE_ENV === "production";
+const isVercel = Boolean(process.env.VERCEL);
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api";
-let apiOrigin = "http://localhost:3001";
-try {
-  apiOrigin = new URL(apiUrl).origin;
-} catch {
-  apiOrigin = apiUrl.replace(/\/api\/?$/, "");
+const backendProxyTarget = process.env.BACKEND_URL?.trim().replace(/\/+$/, "");
+
+let apiOrigin = "";
+if (/^https?:\/\//i.test(apiUrl)) {
+  try {
+    apiOrigin = new URL(apiUrl).origin;
+  } catch {
+    apiOrigin = apiUrl.replace(/\/api\/?$/, "");
+  }
 }
 
 const scriptSrc = isProd
@@ -17,9 +22,9 @@ const cspHeader = [
   "default-src 'self'",
   `script-src ${scriptSrc}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: https: http: ${apiOrigin}`,
+  `img-src 'self' data: blob: https: http:${apiOrigin ? ` ${apiOrigin}` : ""}`,
   "font-src 'self' data: https:",
-  `connect-src 'self' ${apiOrigin}`,
+  `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ""}`,
   "frame-src 'self' blob:",
   "object-src 'self' blob:",
   "base-uri 'self'",
@@ -29,7 +34,16 @@ const cspHeader = [
 
 const nextConfig = {
   poweredByHeader: false,
-  output: "standalone",
+  ...(isVercel ? {} : { output: "standalone" }),
+  async rewrites() {
+    if (!backendProxyTarget) return [];
+    return [
+      {
+        source: "/api/:path*",
+        destination: `${backendProxyTarget}/api/:path*`,
+      },
+    ];
+  },
   async headers() {
     const securityHeaders = [
       { key: "X-Content-Type-Options", value: "nosniff" },
