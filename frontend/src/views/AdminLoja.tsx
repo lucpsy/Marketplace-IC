@@ -2,10 +2,15 @@
 import { useState } from "react";
 import { useStore } from "@/lib/store";
 import { AdminProductCard, AddProductCard } from "@/components/ProductEditor";
+import {
+  ColdStartNotice,
+  ProductGridSkeleton,
+} from "@/components/Skeleton";
 
 export function AdminLoja() {
   const {
     products,
+    loadingCatalog,
     addProduct,
     updateProduct,
     removeProduct,
@@ -159,40 +164,48 @@ export function AdminLoja() {
         </div>
       )}
 
-      {/* Category Filter Chips */}
-      <div className="mt-8 flex flex-wrap gap-2">
-        {categories.map((c) => (
-          <button
-            key={c}
-            onClick={() => setCat(c)}
-            className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
-              cat === c
-                ? "border-cyan bg-cyan/10 text-cyan font-semibold"
-                : "border-line text-muted hover:text-fg"
-            }`}
-          >
-            {c}
-            {c !== "Tudo" && (
-              <span className="ml-1.5 font-mono text-xs opacity-60">
-                ({products.filter((p) => (p.category ?? []).includes(c)).length})
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
+      <ColdStartNotice loading={loadingCatalog} />
 
-      {/* Product Grid */}
-      <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {list.map((p) => (
-          <AdminProductCard
-            key={p.id}
-            product={p}
-            onSave={updateProduct}
-            onRemove={removeProduct}
-          />
-        ))}
-        {cat === "Tudo" && <AddProductCard onAdd={addProduct} />}
-      </div>
+      {loadingCatalog ? (
+        <ProductGridSkeleton count={6} aspect="video" />
+      ) : (
+        <>
+          {/* Category Filter Chips */}
+          <div className="mt-8 flex flex-wrap gap-2">
+            {categories.map((c) => (
+              <button
+                key={c}
+                onClick={() => setCat(c)}
+                className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
+                  cat === c
+                    ? "border-cyan bg-cyan/10 text-cyan font-semibold"
+                    : "border-line text-muted hover:text-fg"
+                }`}
+              >
+                {c}
+                {c !== "Tudo" && (
+                  <span className="ml-1.5 font-mono text-xs opacity-60">
+                    ({products.filter((p) => (p.category ?? []).includes(c)).length})
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+
+          {/* Product Grid */}
+          <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {list.map((p) => (
+              <AdminProductCard
+                key={p.id}
+                product={p}
+                onSave={updateProduct}
+                onRemove={removeProduct}
+              />
+            ))}
+            {cat === "Tudo" && <AddProductCard onAdd={addProduct} />}
+          </div>
+        </>
+      )}
     </section>
   );
 }

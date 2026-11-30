@@ -5,9 +5,19 @@ import { OFFER_DEADLINE } from "@/lib/data";
 import { ProductCard } from "@/components/ProductCard";
 import { PromoBanner } from "@/components/PromoBanner";
 import { useCountdown } from "@/components/OfferDeadline";
+import {
+  ColdStartNotice,
+  ProductGridSkeleton,
+} from "@/components/Skeleton";
 
 export function Loja() {
-  const { products, promotions, addToCart, offerDeadline } = useStore();
+  const {
+    products,
+    promotions,
+    addToCart,
+    offerDeadline,
+    loadingCatalog,
+  } = useStore();
   const { ended: offerEnded } = useCountdown(offerDeadline || OFFER_DEADLINE);
 
   const categories = [
@@ -55,32 +65,46 @@ export function Loja() {
         </div>
       )}
 
-      <div className="mt-6 flex flex-wrap gap-2">
-        {categories.map((c) => (
-          <button
-            key={c}
-            onClick={() => setCat(c)}
-            className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
-              cat === c
-                ? "border-cyan bg-cyan/10 text-cyan"
-                : "border-line text-muted hover:text-fg"
-            }`}
-          >
-            {c}
-          </button>
-        ))}
-      </div>
+      <ColdStartNotice loading={loadingCatalog} />
 
-      <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {list.map((p) => (
-          <ProductCard
-            key={p.id}
-            product={p}
-            promotions={promotions}
-            onAdd={addToCart}
-          />
-        ))}
-      </div>
+      {loadingCatalog ? (
+        <ProductGridSkeleton count={6} aspect="square" />
+      ) : (
+        <>
+          <div className="mt-6 flex flex-wrap gap-2">
+            {categories.map((c) => (
+              <button
+                key={c}
+                onClick={() => setCat(c)}
+                className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
+                  cat === c
+                    ? "border-cyan bg-cyan/10 text-cyan"
+                    : "border-line text-muted hover:text-fg"
+                }`}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+
+          {list.length === 0 ? (
+            <div className="mt-10 rounded-2xl border border-dashed border-line py-14 text-center text-sm text-muted">
+              Nenhum produto disponível nesta categoria no momento.
+            </div>
+          ) : (
+            <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {list.map((p) => (
+                <ProductCard
+                  key={p.id}
+                  product={p}
+                  promotions={promotions}
+                  onAdd={addToCart}
+                />
+              ))}
+            </div>
+          )}
+        </>
+      )}
     </section>
   );
 }

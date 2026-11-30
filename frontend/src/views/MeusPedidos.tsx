@@ -9,6 +9,10 @@ import {
 } from "@/lib/data";
 import { OrderStepper } from "@/components/OrderStepper";
 import { StatusPill, PinBadge } from "@/components/Shared";
+import {
+  ColdStartNotice,
+  OrderCardsSkeleton,
+} from "@/components/Skeleton";
 import { useRouter } from "next/navigation";
 
 type FlowEntry = { order: Order; fulfillment: Fulfillment };
@@ -23,7 +27,14 @@ const REFUNDABLE_STATUSES = new Set([
 export function MeusPedidos() {
   const router = useRouter();
   const onGoLoja = () => router.push("/");
-  const { orders, suppliers, user, role, solicitarReembolso } = useStore();
+  const {
+    orders,
+    suppliers,
+    user,
+    role,
+    loadingOrders,
+    solicitarReembolso,
+  } = useStore();
 
   const [refundOrder, setRefundOrder] = useState<Order | null>(null);
   const [motivo, setMotivo] = useState("");
@@ -185,7 +196,11 @@ export function MeusPedidos() {
         </p>
       </div>
 
-      {bySupplier.length === 0 ? (
+      <ColdStartNotice loading={loadingOrders} />
+
+      {loadingOrders ? (
+        <OrderCardsSkeleton count={2} />
+      ) : bySupplier.length === 0 ? (
         <div className="mt-16 grid place-items-center gap-4 rounded-2xl border border-dashed border-line py-16 text-center">
           <p className="text-muted">Você ainda não tem pedidos.</p>
           <button

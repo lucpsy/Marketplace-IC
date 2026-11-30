@@ -9,6 +9,10 @@ import {
   type Order,
 } from "@/lib/data";
 import { Stat, StatusPill } from "@/components/Shared";
+import {
+  ColdStartNotice,
+  TableRowsSkeleton,
+} from "@/components/Skeleton";
 import { BarChart, RevenueChart, type BarDatum } from "@/components/charts";
 
 type Period = "7d" | "30d" | "tudo";
@@ -53,6 +57,7 @@ export function AdminControle() {
   const {
     orders,
     suppliers,
+    loadingOrders,
     confirmarPagamentoPedido,
     updateFulfillmentStatus,
     uploadComprovante,
@@ -687,9 +692,32 @@ export function AdminControle() {
         </div>
       </div>
 
-      {/* Tabela de pedidos (clique no pedido para abrir o check-list de montagem) */}
+      <ColdStartNotice loading={loadingOrders} />
+
+      {/* Tabela de pedidos (clique no pedido para abrir detalhes) */}
       <div className="mt-5">
-        {visibleOrders.length === 0 ? (
+        {loadingOrders ? (
+          <div className="overflow-hidden rounded-2xl border border-line">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[780px] text-left text-sm">
+                <thead>
+                  <tr className="label border-b border-line bg-panel text-muted">
+                    <th className="px-4 py-3 font-medium">Pedido</th>
+                    <th className="px-4 py-3 font-medium">Data</th>
+                    <th className="px-4 py-3 font-medium">Comprador</th>
+                    <th className="px-4 py-3 font-medium">Status</th>
+                    <th className="px-4 py-3 font-medium">Comprovante</th>
+                    <th className="px-4 py-3 text-right font-medium">Total</th>
+                    <th className="px-4 py-3 text-right font-medium">Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <TableRowsSkeleton rows={5} cols={7} />
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ) : visibleOrders.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-line py-12 text-center text-sm text-muted">
             Nenhum pedido encontrado nesta categoria no período selecionado.
           </div>

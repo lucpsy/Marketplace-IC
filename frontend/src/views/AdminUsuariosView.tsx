@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { API_URL, apiFetch } from "@/lib/data";
+import { ColdStartNotice, TableRowsSkeleton } from "@/components/Skeleton";
 
 type UsuarioAPI = {
   idUsuario: string;
@@ -253,11 +254,27 @@ export function AdminUsuariosView() {
         </div>
       </div>
 
+      <ColdStartNotice loading={isLoading} />
+
       {/* Conteúdo / Tabela */}
       <div className="mt-6 overflow-hidden rounded-2xl border border-line bg-panel">
         {isLoading ? (
-          <div className="flex items-center justify-center py-16">
-            <div className="size-8 animate-spin rounded-full border-2 border-line border-t-cyan" />
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-line bg-panel-2/60 font-mono text-[11px] uppercase text-muted">
+                  <th className="px-4 py-3">Usuário</th>
+                  <th className="px-4 py-3">Telefone</th>
+                  <th className="px-4 py-3">Cargo</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Cadastro</th>
+                  <th className="px-4 py-3 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <TableRowsSkeleton rows={5} cols={6} />
+              </tbody>
+            </table>
           </div>
         ) : error ? (
           <div className="p-8 text-center">

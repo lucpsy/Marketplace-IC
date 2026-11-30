@@ -5,6 +5,11 @@ import { useStore, type Role } from "@/lib/store"
 import { brl, fetchProtectedAssetBlobUrl, isSafeHref, type Txn } from "@/lib/data"
 import { Stat, StatusPill } from "@/components/Shared"
 import { OfferDeadline } from "@/components/OfferDeadline"
+import {
+  ColdStartNotice,
+  StatGridSkeleton,
+  TableRowsSkeleton,
+} from "@/components/Skeleton"
 import { useRouter } from "next/navigation"
 
 export function Transparencia() {
@@ -13,6 +18,7 @@ export function Transparencia() {
   const {
     txns,
     transparenciaResumo,
+    loadingTransparencia,
     role,
     addRepasse,
     uploadComprovante,
@@ -182,16 +188,22 @@ export function Transparencia() {
         <OfferDeadline onGoLoja={onGoLoja} onEditDeadline={openDeadlineModal} />
       </div>
 
+      <ColdStartNotice loading={loadingTransparencia} />
+
       <div className="mt-12 mb-6 flex items-center justify-between">
         <p className="label text-muted">Fluxo financeiro</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Entradas" value={brl(entradas)} accent />
-        <Stat label="Saídas" value={brl(saidas)} />
-        <Stat label="Saldo em caixa" value={brl(saldo)} big />
-        <Stat label="Pedidos" value={String(pedidos)} />
-      </div>
+      {loadingTransparencia ? (
+        <StatGridSkeleton count={4} />
+      ) : (
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <Stat label="Entradas" value={brl(entradas)} accent />
+          <Stat label="Saídas" value={brl(saidas)} />
+          <Stat label="Saldo em caixa" value={brl(saldo)} big />
+          <Stat label="Pedidos" value={String(pedidos)} />
+        </div>
+      )}
 
       {/* Filter Chips & Action Bar */}
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
@@ -543,7 +555,9 @@ export function Transparencia() {
               </tr>
             </thead>
             <tbody>
-              {rows.length === 0 ? (
+              {loadingTransparencia ? (
+                <TableRowsSkeleton rows={5} cols={8} />
+              ) : rows.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-sm text-muted">
                     Nenhuma transação encontrada nesta categoria.

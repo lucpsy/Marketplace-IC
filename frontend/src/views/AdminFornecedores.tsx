@@ -69,6 +69,7 @@ export function AdminFornecedores() {
     suppliers,
     products,
     orders,
+    loadingCatalog,
     addSupplier,
     updateSupplier,
     removeSupplier,
@@ -202,7 +203,30 @@ export function AdminFornecedores() {
 
       {/* Supplier Cards List */}
       <div className="mt-10 space-y-6">
-        {suppliers.map((supplier) => {
+        {loadingCatalog ? (
+          Array.from({ length: 3 }).map((_, i) => (
+            <div
+              key={i}
+              className="rounded-2xl border border-line bg-panel p-6"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="space-y-2.5">
+                  <div className="h-6 w-52 animate-pulse rounded-lg bg-panel-2" />
+                  <div className="h-4 w-64 animate-pulse rounded-lg bg-panel-2" />
+                </div>
+                <div className="flex gap-2">
+                  <div className="h-8 w-28 animate-pulse rounded-xl bg-panel-2" />
+                  <div className="h-8 w-36 animate-pulse rounded-xl bg-panel-2" />
+                </div>
+              </div>
+            </div>
+          ))
+        ) : suppliers.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-line py-12 text-center text-sm text-muted">
+            Nenhum fornecedor cadastrado.
+          </div>
+        ) : (
+          suppliers.map((supplier) => {
           const supplierProducts = products.filter((p) => p.supplierId === supplier.id)
           const supplierFulfillments = orders.flatMap((o) =>
             o.fulfillments
@@ -485,7 +509,8 @@ export function AdminFornecedores() {
               )}
             </div>
           )
-        })}
+        })
+        )}
       </div>
     </section>
   )

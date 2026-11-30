@@ -44,6 +44,7 @@ export function AdminPromocoes() {
   const {
     promotions,
     products,
+    loadingPromotions,
     addPromotion,
     updatePromotion,
     removePromotion,
@@ -305,12 +306,32 @@ export function AdminPromocoes() {
 
           {/* Promotion Cards */}
           <div className="mt-8 space-y-4">
-            {promotions.length === 0 && !draftPromo && (
-              <p className="rounded-2xl border border-dashed border-line py-12 text-center text-muted">
-                Nenhuma promoção cadastrada.
-              </p>
-            )}
-            {promotions.map((p) => (
+            {loadingPromotions ? (
+              Array.from({ length: 3 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="rounded-2xl border border-line bg-panel p-4"
+                >
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="space-y-2">
+                      <div className="h-5 w-48 animate-pulse rounded-lg bg-panel-2" />
+                      <div className="h-4 w-36 animate-pulse rounded-lg bg-panel-2" />
+                    </div>
+                    <div className="flex gap-2">
+                      <div className="h-8 w-20 animate-pulse rounded-lg bg-panel-2" />
+                      <div className="h-8 w-20 animate-pulse rounded-lg bg-panel-2" />
+                    </div>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <>
+                {promotions.length === 0 && !draftPromo && (
+                  <p className="rounded-2xl border border-dashed border-line py-12 text-center text-muted">
+                    Nenhuma promoção cadastrada.
+                  </p>
+                )}
+                {promotions.map((p) => (
               <div key={p.id} className="rounded-2xl border border-line bg-panel p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
@@ -360,10 +381,11 @@ export function AdminPromocoes() {
                     >
                       Remover
                     </button>
+                    </div>
                   </div>
-                </div>
-              </div>
-            ))}
+                ))}
+              </>
+            )}
           </div>
         </div>
       )}
@@ -510,7 +532,23 @@ export function AdminPromocoes() {
 
           {/* Coupons List */}
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            {coupons.map((c) => (
+            {loadingPromotions ? (
+              Array.from({ length: 2 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="space-y-3 rounded-2xl border border-line bg-panel p-4"
+                >
+                  <div className="h-6 w-28 animate-pulse rounded-lg bg-panel-2" />
+                  <div className="h-4 w-44 animate-pulse rounded-lg bg-panel-2" />
+                  <div className="h-3 w-full animate-pulse rounded-lg bg-panel-2" />
+                </div>
+              ))
+            ) : coupons.length === 0 && !draftCoupon ? (
+              <p className="col-span-full rounded-2xl border border-dashed border-line py-12 text-center text-muted">
+                Nenhum cupom ativo cadastrado.
+              </p>
+            ) : (
+              coupons.map((c) => (
               <div
                 key={c.code}
                 className="flex flex-col justify-between rounded-2xl border border-line bg-panel p-4 transition-all hover:border-line/80"
@@ -553,7 +591,8 @@ export function AdminPromocoes() {
                   <span className="text-cyan font-mono">Código ativo</span>
                 </div>
               </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       )}

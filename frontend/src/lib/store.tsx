@@ -77,6 +77,10 @@ type Store = {
 
   products: Product[];
   categories: string[];
+  loadingCatalog: boolean;
+  loadingPromotions: boolean;
+  loadingTransparencia: boolean;
+  loadingOrders: boolean;
   addProduct: (p: Product) => Promise<void>;
   updateProduct: (p: Product) => Promise<void>;
   removeProduct: (id: string) => Promise<void>;
@@ -402,6 +406,10 @@ export function AppStore({ children }: { children: ReactNode }) {
   const [transparenciaResumo, setTransparenciaResumo] =
     useState<TransparenciaResumo | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [loadingCatalog, setLoadingCatalog] = useState(true);
+  const [loadingPromotions, setLoadingPromotions] = useState(true);
+  const [loadingTransparencia, setLoadingTransparencia] = useState(true);
+  const [loadingOrders, setLoadingOrders] = useState(true);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [userCarts, setUserCarts] = useState<Record<string, CartLine[]>>({});
   const [cartOpen, setCartOpen] = useState(false);
@@ -453,6 +461,8 @@ export function AppStore({ children }: { children: ReactNode }) {
       setCoupons(coups);
     } catch (err) {
       console.error("Erro ao carregar promoções e cupons:", err);
+    } finally {
+      setLoadingPromotions(false);
     }
   }
 
@@ -486,6 +496,8 @@ export function AppStore({ children }: { children: ReactNode }) {
       }
     } catch (err) {
       console.error("Erro ao carregar transparência financeira:", err);
+    } finally {
+      setLoadingTransparencia(false);
     }
   }
 
@@ -505,6 +517,8 @@ export function AppStore({ children }: { children: ReactNode }) {
       }
     } catch (err) {
       console.error("Erro ao buscar pedidos reais:", err);
+    } finally {
+      setLoadingOrders(false);
     }
   }
 
@@ -565,6 +579,8 @@ export function AppStore({ children }: { children: ReactNode }) {
       }
     } catch (err) {
       console.error("Erro ao carregar catálogo:", err);
+    } finally {
+      setLoadingCatalog(false);
     }
   }
 
@@ -594,6 +610,7 @@ export function AppStore({ children }: { children: ReactNode }) {
           setUser(null);
           setRoleState("cliente");
           setOrders([]);
+          setLoadingOrders(false);
           return;
         }
 
@@ -613,10 +630,13 @@ export function AppStore({ children }: { children: ReactNode }) {
           setUser(freshUser);
           setRoleState(freshRole);
           localStorage.setItem("diacom_user", JSON.stringify(freshUser));
-          refreshOrders(freshRole);
+          await refreshOrders(freshRole);
+        } else {
+          setLoadingOrders(false);
         }
       } catch (err) {
         console.error("Erro ao validar sessão com o servidor:", err);
+        setLoadingOrders(false);
       }
     }
 
@@ -827,6 +847,7 @@ export function AppStore({ children }: { children: ReactNode }) {
       setUser(authenticatedUser);
       setRoleState(targetRole);
       setCart(userCarts[authenticatedUser.id] ?? []);
+      setLoadingOrders(true);
 
       await Promise.all([
         refreshOrders(targetRole),
@@ -1552,6 +1573,10 @@ export function AppStore({ children }: { children: ReactNode }) {
     setOfferDeadline,
     products,
     categories: backendCategories.map((c) => c.nome),
+    loadingCatalog,
+    loadingPromotions,
+    loadingTransparencia,
+    loadingOrders,
     addProduct,
     updateProduct,
     removeProduct,
