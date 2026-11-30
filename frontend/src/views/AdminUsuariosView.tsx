@@ -34,24 +34,6 @@ export function AdminUsuariosView() {
   >("todos");
 
   useEffect(() => {
-    const savedUser = localStorage.getItem("diacom_user");
-
-    if (!savedUser) {
-      router.push("/login?redirect=/admin/usuarios");
-      return;
-    }
-
-    try {
-      const parsed = JSON.parse(savedUser);
-      if (parsed.role !== "admin") {
-        router.push("/");
-        return;
-      }
-    } catch {
-      router.push("/login?redirect=/admin/usuarios");
-      return;
-    }
-
     async function fetchUsuarios() {
       try {
         setIsLoading(true);

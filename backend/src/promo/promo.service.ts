@@ -256,6 +256,7 @@ export class PromocaoService {
     busca?: string;
     apenasAtivas?: boolean;
     somenteCupons?: boolean;
+    excluirCupons?: boolean;
   }) {
     const qb = this.promocaoRepo
       .createQueryBuilder('promocao')
@@ -281,6 +282,8 @@ export class PromocaoService {
 
     if (filtros?.somenteCupons) {
       qb.andWhere('promocao.codigo IS NOT NULL');
+    } else if (filtros?.excluirCupons) {
+      qb.andWhere('promocao.codigo IS NULL');
     }
 
     if (filtros?.busca) {
@@ -294,7 +297,7 @@ export class PromocaoService {
   }
 
   async findAtivas() {
-    return this.findAll({ apenasAtivas: true });
+    return this.findAll({ apenasAtivas: true, excluirCupons: true });
   }
 
   async findCuponsAtivos() {
@@ -315,7 +318,7 @@ export class PromocaoService {
       throw new NotFoundException(`Promoção #${id} não encontrada`);
     }
 
-    if (apenasAtiva && !this.isVigente(promocao)) {
+    if (apenasAtiva && (!this.isVigente(promocao) || Boolean(promocao.codigo))) {
       throw new NotFoundException(`Promoção #${id} não encontrada ou inativa`);
     }
 

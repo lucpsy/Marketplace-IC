@@ -136,8 +136,10 @@ export class PagamentoService {
       descricao: p.descricao,
       validadorNome: p.validadorNome,
       validadorCargo: p.validadorCargo,
-      comprovanteUrl: p.comprovanteUrl ?? null,
-      comprovanteReembolsoUrl: p.comprovanteReembolsoUrl ?? null,
+      comprovanteUrl:
+        p.categoria === 'repasse' ? (p.comprovanteUrl ?? null) : null,
+      comprovanteReembolsoUrl:
+        p.categoria === 'estorno' ? (p.comprovanteReembolsoUrl ?? null) : null,
     };
   }
 

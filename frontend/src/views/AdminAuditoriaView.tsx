@@ -154,27 +154,11 @@ export function AdminAuditoriaView() {
   }, [busca, entidade, dataInicio, dataFim, pagina, router]);
 
   useEffect(() => {
-    const savedUser = localStorage.getItem("diacom_user");
-    if (!savedUser) {
-      router.push("/login?redirect=/admin/auditoria");
-      return;
-    }
-    try {
-      const parsed = JSON.parse(savedUser);
-      if (parsed.role !== "admin") {
-        router.push("/");
-        return;
-      }
-    } catch {
-      router.push("/login?redirect=/admin/auditoria");
-      return;
-    }
-
     const timer = window.setTimeout(() => {
       carregarLogs();
     }, 200);
     return () => window.clearTimeout(timer);
-  }, [carregarLogs, router]);
+  }, [carregarLogs]);
 
   if (user && user.role !== "admin") return null;
 

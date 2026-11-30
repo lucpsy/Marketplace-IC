@@ -45,7 +45,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       <Header nav={nav} />
       <main className="print:pt-0">{children}</main>
       <Footer nav={nav} />
-      {user?.role !== "admin" && <CartDrawer />}
+      {user && user.role !== "admin" && <CartDrawer />}
     </div>
   );
 }
@@ -136,8 +136,8 @@ function Header({ nav }: { nav: NavItem[] }) {
             </Link>
           )}
 
-          {/* Cart button (only for visitors or clients, not admin) */}
-          {user?.role !== "admin" && (
+          {/* Cart button (only for logged-in clients, not visitors or admin) */}
+          {user && user.role !== "admin" && (
             <button
               onClick={() => setCartOpen(true)}
               className="relative grid size-9 place-items-center rounded-lg border border-line text-muted transition-colors hover:text-fg"

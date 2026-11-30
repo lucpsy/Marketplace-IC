@@ -322,6 +322,40 @@ export class PedidoService implements OnModuleInit {
       );
     }
 
+    const nomeArquivoComprovante = basename(dto.comprovanteUrl.trim());
+    const uploadComprovante = await this.uploadRepo.findOne({
+      where: { filename: nomeArquivoComprovante },
+      relations: ["usuario"],
+    });
+
+    if (!uploadComprovante) {
+      throw new BadRequestException(
+        "Comprovante de pagamento não encontrado. Envie o arquivo novamente.",
+      );
+    }
+
+    if (
+      !uploadComprovante.usuario ||
+      String(uploadComprovante.usuario.idUsuario) !== String(usuarioId)
+    ) {
+      throw new ForbiddenException(
+        "O comprovante anexado não pertence ao usuário autenticado.",
+      );
+    }
+
+    const comprovanteJaUsado = await this.pagamentoRepo
+      .createQueryBuilder("pag")
+      .where("pag.comprovanteUrl LIKE :suffix", {
+        suffix: `%/${nomeArquivoComprovante}`,
+      })
+      .getOne();
+
+    if (comprovanteJaUsado) {
+      throw new BadRequestException(
+        "Este comprovante já foi utilizado em outro pedido. Envie um novo comprovante.",
+      );
+    }
+
     const statusInicial =
       (await this.statusRepo.findOneBy({ nome: "Aguardando confirmação" })) ??
       (await this.statusRepo.findOneBy({ nome: "Confirmado" }));

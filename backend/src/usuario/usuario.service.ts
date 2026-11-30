@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException, OnModuleInit, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, OnModuleInit, UnauthorizedException } from '@nestjs/common';
 import { CreateUsuarioDto } from './dto/create-usuario.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Usuario } from './entities/usuario.entity';
@@ -22,7 +22,10 @@ export class UsuarioService implements OnModuleInit {
     return this.repositorioUsuario.save(novo_usuario);
   }
 
-  async removeUser(id: string) {
+  async removeUser(id: string, actorId?: string) {
+    if (actorId && String(actorId) === String(id)) {
+      throw new BadRequestException('Você não pode desativar a própria conta.');
+    }
     const usuario = await this.findOneById(id);
     if (!usuario) {
       throw new NotFoundException('Usuário não encontrado');
@@ -58,7 +61,15 @@ export class UsuarioService implements OnModuleInit {
     return { message: 'Usuário atualizado com sucesso' };
   }
 
-  async adminUpdateUser(id: string, dto: AdminUpdateUsuarioDto) {
+  async adminUpdateUser(id: string, dto: AdminUpdateUsuarioDto, actorId?: string) {
+    if (actorId && String(actorId) === String(id)) {
+      if (dto.cargo && dto.cargo !== 'admin') {
+        throw new BadRequestException('Você não pode rebaixar o próprio cargo.');
+      }
+      if (dto.status && dto.status !== 'ativo') {
+        throw new BadRequestException('Você não pode desativar a própria conta.');
+      }
+    }
     const usuario = await this.findOneById(id);
     if (!usuario) {
       throw new NotFoundException('Usuário não encontrado');

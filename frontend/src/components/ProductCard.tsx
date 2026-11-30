@@ -1,5 +1,6 @@
 "use client"
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import {
   effectivePrice,
   productImages,
@@ -21,7 +22,8 @@ export function ProductCard({
   promotions: Promotion[]
   onAdd: (p: Product) => void
 }) {
-  const { offerDeadline, suppliers } = useStore()
+  const router = useRouter()
+  const { offerDeadline, suppliers, user } = useStore()
   const { ended: offerEnded } = useCountdown(offerDeadline)
   const price = effectivePrice(product, promotions)
   const photos = productImages(product)
@@ -86,15 +88,30 @@ export function ProductCard({
               {supplierName(product.supplierId, suppliers)}
             </span>
             <button
-              onClick={() => !unavailable && onAdd(product)}
+              onClick={() => {
+                if (unavailable) return
+                if (!user) {
+                  router.push("/login")
+                  return
+                }
+                onAdd(product)
+              }}
               disabled={unavailable}
               className={`shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                 unavailable
                   ? "cursor-not-allowed border border-line bg-panel-2 text-muted"
-                  : "bg-cyan text-ink hover:bg-[#5cebf5]"
+                  : !user
+                    ? "border border-cyan/40 bg-cyan/10 text-cyan hover:bg-cyan/20"
+                    : "bg-cyan text-ink hover:bg-[#5cebf5]"
               }`}
             >
-              {outOfStock ? "Esgotado" : offerEnded ? "Prazo encerrado" : "Adicionar"}
+              {outOfStock
+                ? "Esgotado"
+                : offerEnded
+                  ? "Prazo encerrado"
+                  : !user
+                    ? "Entrar"
+                    : "Adicionar"}
             </button>
           </div>
         </div>

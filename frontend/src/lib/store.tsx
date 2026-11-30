@@ -63,8 +63,8 @@ export type ValidateCouponResult = {
 
 type Store = {
   role: Role;
-  setRole: (r: Role) => void;
   user: MockUser | null;
+  authResolved: boolean;
   login: (
     email: string,
     password?: string,
@@ -393,6 +393,7 @@ function mapBackendSupplier(f: any): Supplier {
 
 export function AppStore({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<MockUser | null>(null);
+  const [authResolved, setAuthResolved] = useState(false);
   const [role, setRoleState] = useState<Role>("cliente");
   const [offerDeadline, setOfferDeadlineState] = useState<string>("");
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
@@ -589,19 +590,6 @@ export function AppStore({ children }: { children: ReactNode }) {
       // Limpa eventual token legado em texto puro do localStorage
       localStorage.removeItem("diacom_token");
 
-      const savedUserRaw = localStorage.getItem("diacom_user");
-      if (savedUserRaw) {
-        try {
-          const parsed: MockUser = JSON.parse(savedUserRaw);
-          const restoredRole: Role =
-            parsed.role === "admin" ? "admin" : "cliente";
-          setUser(parsed);
-          setRoleState(restoredRole);
-        } catch {
-          localStorage.removeItem("diacom_user");
-        }
-      }
-
       try {
         const res = await apiFetch(`${API_URL}/usuario/profile`);
 
@@ -637,6 +625,8 @@ export function AppStore({ children }: { children: ReactNode }) {
       } catch (err) {
         console.error("Erro ao validar sessão com o servidor:", err);
         setLoadingOrders(false);
+      } finally {
+        setAuthResolved(true);
       }
     }
 
@@ -800,13 +790,6 @@ export function AppStore({ children }: { children: ReactNode }) {
   }
 
   /* ------------------------------------------------------------------- Auth */
-
-  function setRole(r: Role) {
-    setRoleState(r);
-    if (user) {
-      setUser({ ...user, role: r });
-    }
-  }
 
   async function login(
     email: string,
@@ -1317,6 +1300,7 @@ export function AppStore({ children }: { children: ReactNode }) {
   /* ------------------------------------------------------------------- Cart */
 
   function addToCart(product: Product) {
+    if (!user || user.role === "admin") return;
     setCart((prev) => {
       const found = prev.find((l) => l.product.id === product.id);
       const next = found
@@ -1324,14 +1308,13 @@ export function AppStore({ children }: { children: ReactNode }) {
             l.product.id === product.id ? { ...l, qty: l.qty + 1 } : l,
           )
         : [...prev, { product, qty: 1 }];
-      if (user) {
-        setUserCarts((all) => ({ ...all, [user.id]: next }));
-      }
+      setUserCarts((all) => ({ ...all, [user.id]: next }));
       return next;
     });
   }
 
   function setQty(id: string, qty: number) {
+    if (!user) return;
     setCart((prev) => {
       const next =
         qty <= 0
@@ -1565,8 +1548,8 @@ export function AppStore({ children }: { children: ReactNode }) {
 
   const value: Store = {
     role,
-    setRole,
     user,
+    authResolved,
     login,
     logout,
     offerDeadline,

@@ -32,13 +32,17 @@ export class UsuarioController {
 
   @Admin()
   @Patch(':id')
-  updateAdmin(@Param('id') id: string, @Body() dto: AdminUpdateUsuarioDto) {
-    return this.usuarioService.adminUpdateUser(id, dto);
+  updateAdmin(
+    @Req() req,
+    @Param('id') id: string,
+    @Body() dto: AdminUpdateUsuarioDto,
+  ) {
+    return this.usuarioService.adminUpdateUser(id, dto, req.user?.id);
   }
   
   @Admin()
   @Delete(':id')
-  remove(@Param('id') id: string){
-    return this.usuarioService.removeUser(id);
+  remove(@Req() req, @Param('id') id: string){
+    return this.usuarioService.removeUser(id, req.user?.id);
   }
 }

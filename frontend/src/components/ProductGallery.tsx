@@ -1,5 +1,6 @@
 "use client"
 import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
 import {
   effectivePrice,
   productImages,
@@ -22,7 +23,8 @@ export function ProductGallery({
   onClose: () => void
   onAdd?: (p: Product) => void
 }) {
-  const { offerDeadline, suppliers } = useStore()
+  const router = useRouter()
+  const { offerDeadline, suppliers, user } = useStore()
   const { ended: offerEnded } = useCountdown(offerDeadline)
   const images = productImages(product)
   const [idx, setIdx] = useState(0)
@@ -131,20 +133,29 @@ export function ProductGallery({
               disabled={unavailable}
               onClick={() => {
                 if (unavailable) return
+                if (!user) {
+                  onClose()
+                  router.push("/login")
+                  return
+                }
                 onAdd(product)
                 onClose()
               }}
               className={`mt-auto w-full rounded-xl py-3 text-sm font-semibold transition-colors ${
                 unavailable
                   ? "cursor-not-allowed border border-line bg-panel-2 text-muted"
-                  : "bg-cyan text-ink hover:bg-[#5cebf5]"
+                  : !user
+                    ? "border border-cyan/40 bg-cyan/10 text-cyan hover:bg-cyan/20"
+                    : "bg-cyan text-ink hover:bg-[#5cebf5]"
               }`}
             >
               {outOfStock
                 ? "Produto esgotado"
                 : offerEnded
                   ? "Prazo de compras encerrado"
-                  : "Adicionar ao carrinho"}
+                  : !user
+                    ? "Entrar para comprar"
+                    : "Adicionar ao carrinho"}
             </button>
           )}
         </div>

@@ -37,7 +37,7 @@ export class PromocaoController {
     return this.promocaoService.findAtivas();
   }
 
-  @Public()
+  @Admin()
   @Get('cupons/ativos')
   findCuponsAtivos() {
     return this.promocaoService.findCuponsAtivos();
@@ -77,7 +77,8 @@ export class PromocaoController {
       tipoDesconto,
       busca,
       apenasAtivas: filtrarApenasAtivas,
-      somenteCupons: somenteCupons === 'true',
+      somenteCupons: isAdmin ? somenteCupons === 'true' : false,
+      excluirCupons: !isAdmin,
     });
   }
 

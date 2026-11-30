@@ -5,7 +5,7 @@ import {
   NestInterceptor,
 } from '@nestjs/common';
 import { ExtractJwt } from 'passport-jwt';
-import { Observable, tap } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { isProduction } from '../config/env.config';
 
 export const AUTH_COOKIE_NAME = 'diacom_token';
@@ -113,10 +113,18 @@ export class AuthCookieInterceptor implements NestInterceptor {
     }
 
     return next.handle().pipe(
-      tap((data) => {
-        if (data && typeof data.access_token === 'string' && !res.headersSent) {
-          res.setHeader('Set-Cookie', buildAuthCookieHeader(data.access_token));
+      map((data) => {
+        if (data && typeof data.access_token === 'string') {
+          if (!res.headersSent) {
+            res.setHeader(
+              'Set-Cookie',
+              buildAuthCookieHeader(data.access_token),
+            );
+          }
+          const { access_token: _ignored, ...safeBody } = data;
+          return safeBody;
         }
+        return data;
       }),
     );
   }
