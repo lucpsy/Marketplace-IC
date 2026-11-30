@@ -118,6 +118,7 @@ export function resolveAssetUrl(url?: string | null): string | undefined {
   if (!url) return undefined;
   const normalized = url
     .trim()
+    .replace(/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(?=\/api\/)/i, "")
     .replace(/\/api\/uploads\/comprovantes\//i, "/api/pedido/comprovantes/");
 
   if (!isSafeHref(normalized)) {
